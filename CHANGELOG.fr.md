@@ -1,5 +1,28 @@
 # Journal des modifications
 
+## 1.1.0 - 2026-12-04
+
+- L'ajout du plugin ne demande plus de capteur de tempo : Tessera ne permettait pas de l'ajouter tant que ce champ
+  était vide. Le capteur de tempo est désormais une option de la tuile « SCMT » (« Capteur de tempo »), choisie par
+  tuile et sans compilation ; la ligne du tempo s'affiche quand un capteur est choisi.
+- Demande Tessera 0.4.98 ou plus récent (API de plugin 0.26), qui permet 24 options par tuile et des groupes d'options.
+  Les options que la plupart laissent telles quelles sont dans trois groupes : « Pochette et texte », « Progression et
+  volume » et « Comportement ».
+- Les options que 1.0.0 avait réunies en un seul choix sont de nouveau séparées : « Touches de lecture » et « Touches
+  de volume » ; « Pochette » (activée ou non) et « Côté de la pochette » ; « Grand affichage du volume » et « Signe de
+  pause » ; « Album » et le capteur de tempo.
+- Nouvelles options : « Cadrage de la pochette » (remplir le carré ou image entière), « Alignement du texte » (à gauche
+  ou centré), « Temps » (écoulé / total, temps restant, ou écoulé / restant), « Pas du volume » (le pas des touches de
+  volume en pour cent), « Couleur de la carte en lecture », « Sans lecture » et « Mots sans lecture » (vos propres mots
+  ou une tuile vide au lieu de « Aucune lecture »), et « Appui » (lecture/pause, saut sur la barre de progression, les
+  deux ou rien).
+- L'intérieur des touches et de la barre de volume et les affichages à demi transparents prennent la couleur de la
+  carte, aussi quand vous avez donné une couleur à la tuile dans l'éditeur.
+- **Mise à jour :** après la mise à jour, chaque tuile « SCMT » revient aux valeurs par défaut pour les touches, la
+  pochette (activée, à gauche), les grands affichages et les lignes en plus (Tessera n'envoie à une tuile que les
+  options que nomme le manifeste). Réglez-les de nouveau dans l'inspecteur de chaque tuile, et choisissez-y le capteur
+  de tempo si vous l'utilisiez. Les autres options gardent leurs valeurs.
+
 ## 1.0.0 - 2026-10-30
 
 - Première version stable : le plugin n'est plus marqué comme bêta (`stage: stable`).

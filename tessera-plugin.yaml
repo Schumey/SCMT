@@ -1,7 +1,7 @@
 # Manifest for SCMT (Simple Customizable Media Tile): an info tile and a button tile for a media_player entity.
 id: scmt
-version: 1.0.0
-api: "0.12"
+version: 1.1.0
+api: "0.26"
 icon: music
 maintainer: Schumey
 license: MIT
@@ -12,8 +12,6 @@ requires:
 boards: any
 flash_kb: 5
 permissions:
-  # The tempo sensor chosen when the plugin was added (plugin.yaml reads it, for the tile's option "Extra lines").
-  read_entities: ["{bpm}"]
   home_assistant_actions:
     - media_player.media_play_pause
     - media_player.media_next_track
@@ -23,8 +21,6 @@ permissions:
     - media_player.media_seek
     - media_player.volume_mute
     - media_player.volume_set
-inputs:
-  - { id: bpm, kind: entity, domains: [sensor], scope: screen, label: input_bpm, hint: input_bpm_hint }
 tiles:
   - id: now_playing
     name: tile_name
@@ -36,6 +32,8 @@ tiles:
     pictures: 1
     example: tile_example
     preview: { title: "{media_title}" }
+    # At most 24 options per tile (plugin API 0.26). The ones most people change stand first; the rest are in groups,
+    # folded until one of them has a value. Options that 1.0.0 had joined into one choice are apart again since 1.1.0.
     options:
       - id: timeline
         kind: choice
@@ -47,12 +45,77 @@ tiles:
           - { value: "time", label: tl_time }
           - { value: "both", label: tl_both }
           - { value: "none", label: tl_none }
-      - { id: bar_height, kind: number, min: 2, max: 16, step: 1, unit: px, default: 4, label: opt_barh, hint: opt_barh_hint }
+      - { id: controls, kind: toggle, default: false, label: opt_controls, hint: opt_controls_hint }
+      - { id: volume_buttons, kind: toggle, default: false, label: opt_volbtn, hint: opt_volbtn_hint }
+      - { id: cover, kind: toggle, default: true, label: opt_cover, hint: opt_cover_hint }
+      - { id: album, kind: toggle, default: false, label: opt_album, hint: opt_album_hint }
+      # The tempo of the music, a sensor in BPM (for example the one HASS.Agent makes from BPM2SCMT). Empty: no tempo.
+      - { id: bpm, kind: entity, domains: [sensor], label: opt_bpm, hint: opt_bpm_hint }
+      - id: text_size
+        kind: choice
+        default: medium
+        label: opt_text_size
+        hint: opt_text_size_hint
+        choices:
+          - { value: "small", label: ts_small }
+          - { value: "medium", label: ts_medium }
+          - { value: "large", label: ts_large }
+      - { id: volume_bar, kind: toggle, default: false, label: opt_volbar, hint: opt_volbar_hint }
+      - id: cover_side
+        kind: choice
+        default: left
+        label: opt_cover_side
+        hint: opt_cover_side_hint
+        group: grp_cover_text
+        choices:
+          - { value: "left", label: cs_left }
+          - { value: "right", label: cs_right }
+      - id: cover_fit
+        kind: choice
+        default: crop
+        label: opt_cover_fit
+        hint: opt_cover_fit_hint
+        group: grp_cover_text
+        choices:
+          - { value: "crop", label: cf_crop }
+          - { value: "whole", label: cf_whole }
+      - { id: cover_url, kind: text, label: opt_cover_url, hint: opt_cover_url_hint, group: grp_cover_text }
+      - id: text_pos
+        kind: choice
+        default: middle
+        label: opt_text_pos
+        hint: opt_text_pos_hint
+        group: grp_cover_text
+        choices:
+          - { value: "middle", label: tp_middle }
+          - { value: "top", label: tp_top }
+          - { value: "bottom", label: tp_bottom }
+      - id: text_align
+        kind: choice
+        default: left
+        label: opt_text_align
+        hint: opt_text_align_hint
+        group: grp_cover_text
+        choices:
+          - { value: "left", label: ta_left }
+          - { value: "center", label: ta_center }
+      - id: time_format
+        kind: choice
+        default: elapsed
+        label: opt_time_format
+        hint: opt_time_format_hint
+        group: grp_progress
+        choices:
+          - { value: "elapsed", label: tf_elapsed }
+          - { value: "remaining", label: tf_remaining }
+          - { value: "both", label: tf_both }
+      - { id: bar_height, kind: number, min: 2, max: 16, step: 1, unit: px, default: 4, label: opt_barh, hint: opt_barh_hint, group: grp_progress }
       - id: bar_color
         kind: choice
         default: accent
         label: opt_bar_color
         hint: opt_bar_color_hint
+        group: grp_progress
         choices:
           - { value: "accent", label: bc_accent }
           - { value: "green", label: bc_green }
@@ -66,70 +129,52 @@ tiles:
         default: change
         label: opt_voldisp
         hint: opt_voldisp_hint
+        group: grp_progress
         choices:
           - { value: "change", label: vd_change }
           - { value: "always", label: vd_always }
           - { value: "off", label: vd_off }
-      - id: overlay
+      - { id: volume_overlay, kind: toggle, default: false, label: opt_vol_overlay, hint: opt_vol_overlay_hint, group: grp_progress }
+      - { id: volume_step, kind: number, min: 1, max: 25, step: 1, unit: "%", optional: true, label: opt_vol_step, hint: opt_vol_step_hint, group: grp_progress }
+      - { id: pause_overlay, kind: toggle, default: false, label: opt_pause_overlay, hint: opt_pause_overlay_hint, group: grp_behaviour }
+      - id: card_color
         kind: choice
         default: none
-        label: opt_overlay
-        hint: opt_overlay_hint
+        label: opt_card_color
+        hint: opt_card_color_hint
+        group: grp_behaviour
         choices:
-          - { value: "none", label: ov_none }
-          - { value: "volume", label: ov_volume }
-          - { value: "pause", label: ov_pause }
-          - { value: "both", label: ov_both }
-      - id: text_size
+          - { value: "none", label: cc_none }
+          - { value: "red", label: cc_red }
+          - { value: "orange", label: cc_orange }
+          - { value: "yellow", label: cc_yellow }
+          - { value: "green", label: cc_green }
+          - { value: "mint", label: cc_mint }
+          - { value: "blue", label: cc_blue }
+          - { value: "purple", label: cc_purple }
+          - { value: "pink", label: cc_pink }
+          - { value: "gray", label: cc_gray }
+      - id: idle
         kind: choice
-        default: medium
-        label: opt_text_size
-        hint: opt_text_size_hint
+        default: text
+        label: opt_idle
+        hint: opt_idle_hint
+        group: grp_behaviour
         choices:
-          - { value: "small", label: ts_small }
-          - { value: "medium", label: ts_medium }
-          - { value: "large", label: ts_large }
-      - { id: volume_bar, kind: toggle, default: false, label: opt_volbar, hint: opt_volbar_hint }
-      # The extra lines under the artist; before 0.13.0 the toggles "album" and "bpm" (at most 12 options per tile).
-      - id: album
+          - { value: "text", label: id_text }
+          - { value: "blank", label: id_blank }
+      - { id: idle_text, kind: text, label: opt_idle_text, hint: opt_idle_text_hint, group: grp_behaviour }
+      - id: tap
         kind: choice
-        default: none
-        label: opt_extra
-        hint: opt_extra_hint
+        default: both
+        label: opt_tap
+        hint: opt_tap_hint
+        group: grp_behaviour
         choices:
-          - { value: "none", label: ex_none }
-          - { value: "album", label: ex_album }
-          - { value: "bpm", label: ex_bpm }
-          - { value: "both", label: ex_both }
-      - id: cover
-        kind: choice
-        default: left
-        label: opt_cover
-        hint: opt_cover_hint
-        choices:
-          - { value: "left", label: cs_left }
-          - { value: "right", label: cs_right }
-          - { value: "off", label: cs_off }
-      - { id: cover_url, kind: text, label: opt_cover_url, hint: opt_cover_url_hint }
-      - id: text_pos
-        kind: choice
-        default: middle
-        label: opt_text_pos
-        hint: opt_text_pos_hint
-        choices:
-          - { value: "middle", label: tp_middle }
-          - { value: "top", label: tp_top }
-          - { value: "bottom", label: tp_bottom }
-      - id: buttons
-        kind: choice
-        default: none
-        label: opt_buttons
-        hint: opt_buttons_hint
-        choices:
-          - { value: "none", label: bt_none }
-          - { value: "playback", label: bt_playback }
-          - { value: "volume", label: bt_volume }
-          - { value: "both", label: bt_both }
+          - { value: "both", label: tap_both }
+          - { value: "play", label: tap_play }
+          - { value: "seek", label: tap_seek }
+          - { value: "none", label: tap_none }
   - id: media_button
     name: button_tile_name
     icon: music

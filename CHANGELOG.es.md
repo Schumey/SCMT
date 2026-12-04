@@ -1,5 +1,27 @@
 # Registro de cambios
 
+## 1.1.0 - 2026-12-04
+
+- Al añadir el plugin ya no se pide un sensor de tempo: Tessera no dejaba añadirlo mientras ese campo estaba vacío. El
+  sensor de tempo es ahora una opción de la tarjeta «SCMT» («Sensor de tempo»), elegida por tarjeta y sin compilar; la
+  línea del tempo aparece cuando hay uno elegido.
+- Necesita Tessera 0.4.98 o posterior (API de plugins 0.26), que permite 24 opciones por tarjeta y grupos de opciones.
+  Las opciones que la mayoría no toca están en tres grupos: «Portada y texto», «Progreso y volumen» y «Comportamiento».
+- Las opciones que 1.0.0 había juntado en una sola elección vuelven a estar separadas: «Botones de reproducción» y
+  «Botones de volumen»; «Portada» (sí o no) y «Lado de la portada»; «Indicador grande de volumen» y «Signo de pausa»;
+  «Álbum» y el sensor de tempo.
+- Opciones nuevas: «Ajuste de la portada» (llenar el cuadrado o imagen entera), «Alineación del texto» (izquierda o
+  centrado), «Tiempo» (reproducido / total, tiempo restante, o reproducido / restante), «Paso del volumen» (el paso de
+  los botones de volumen en por ciento), «Color de la tarjeta al reproducir», «Sin reproducción» y «Palabras sin
+  reproducción» (tus propias palabras o una tarjeta vacía en lugar de «Nada en reproducción») y «Toque»
+  (reproducir/pausa, saltar en la barra de progreso, ambos o nada).
+- El interior de los botones y de la barra de volumen y los indicadores medio transparentes toman el color de la
+  tarjeta, también cuando le diste un color a la tarjeta en el editor.
+- **Actualización:** tras actualizar, cada tarjeta «SCMT» vuelve a los valores por defecto en los botones, la portada
+  (sí, a la izquierda), los indicadores grandes y las líneas extra (Tessera solo envía a una tarjeta las opciones que
+  nombra el manifiesto). Vuelve a ajustarlos en el inspector de cada tarjeta y elige allí el sensor de tempo si lo
+  usabas. Las demás opciones conservan sus valores.
+
 ## 1.0.0 - 2026-10-30
 
 - Primera versión estable: el plugin ya no está marcado como beta (`stage: stable`).

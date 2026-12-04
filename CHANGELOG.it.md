@@ -1,5 +1,28 @@
 # Registro delle modifiche
 
+## 1.1.0 - 2026-12-04
+
+- Aggiungendo il plugin non viene più chiesto un sensore di tempo: Tessera non permetteva di aggiungerlo finché quel
+  campo era vuoto. Il sensore di tempo ora è un'opzione della tessera «SCMT» («Sensore di tempo»), scelta per tessera e
+  senza compilare; la riga del tempo appare quando ne è scelto uno.
+- Richiede Tessera 0.4.98 o successivo (API dei plugin 0.26), che permette 24 opzioni per tessera e gruppi di opzioni.
+  Le opzioni che i più lasciano stare stanno in tre gruppi: «Copertina e testo», «Avanzamento e volume» e
+  «Comportamento».
+- Le opzioni che 1.0.0 aveva riunito in una sola scelta sono di nuovo separate: «Tasti di riproduzione» e «Tasti del
+  volume»; «Copertina» (sì o no) e «Lato della copertina»; «Indicatore grande del volume» e «Segno di pausa»; «Album» e
+  il sensore di tempo.
+- Nuove opzioni: «Adattamento della copertina» (riempire il quadrato o immagine intera), «Allineamento del testo» (a
+  sinistra o centrato), «Tempo» (trascorso / totale, tempo rimanente, o trascorso / rimanente), «Passo del volume» (il
+  passo dei tasti del volume in percento), «Colore della scheda in riproduzione», «Senza riproduzione» e «Parole senza
+  riproduzione» (parole tue o una tessera vuota invece di «Nessuna riproduzione») e «Tocco» (play/pausa, salto sulla
+  barra di avanzamento, entrambi o niente).
+- L'interno dei tasti e della barra del volume e gli indicatori semitrasparenti prendono il colore della scheda, anche
+  quando hai dato un colore alla tessera nell'editor.
+- **Aggiornamento:** dopo l'aggiornamento ogni tessera «SCMT» torna ai valori di default per i tasti, la copertina (sì,
+  a sinistra), gli indicatori grandi e le righe extra (Tessera invia a una tessera solo le opzioni che il manifest
+  nomina). Reimpostali nell'ispettore di ogni tessera e scegli lì il sensore di tempo se lo usavi. Le altre opzioni
+  mantengono i loro valori.
+
 ## 1.0.0 - 2026-10-30
 
 - Prima versione stabile: il plugin non è più contrassegnato come beta (`stage: stable`).

@@ -13,11 +13,13 @@ tiles:
       timeline: both
       bar_height: 6
       volume_display: always
-      overlay: both
+      volume_overlay: true
+      pause_overlay: true
       volume_bar: true
-      album: album
-      cover: left
-      buttons: both
+      album: true
+      bpm: sensor.bpm
+      controls: true
+      volume_buttons: true
     sizes: [2x2, 3x2, 4x2, 4x3, 4x4]
 
   # 2. Playing with the defaults, at every size the tile offers (1x1 to 4x4)
@@ -29,12 +31,12 @@ tiles:
   - tile: now_playing
     name: Text small
     entity: media_player.pc_spotify
-    options: { text_size: small, album: album }
+    options: { text_size: small, album: true }
     sizes: [2x1, 2x2]
   - tile: now_playing
     name: Text large
     entity: media_player.pc_spotify
-    options: { text_size: large, album: album }
+    options: { text_size: large, album: true }
     sizes: [2x1, 2x2]
 
   # 3. Progress variants: bar only (higher), time only, nothing
@@ -75,12 +77,12 @@ tiles:
   - tile: now_playing
     name: Playback buttons
     entity: media_player.pc_spotify
-    options: { buttons: playback }
+    options: { controls: true }
     sizes: [2x2, 3x2]
   - tile: now_playing
     name: Volume buttons
     entity: media_player.pc_spotify
-    options: { buttons: volume }
+    options: { volume_buttons: true, volume_step: 5 }
     sizes: [2x2, 3x2]
   - tile: now_playing
     name: Volume bar
@@ -90,24 +92,24 @@ tiles:
   - tile: now_playing
     name: Album name
     entity: media_player.pc_spotify
-    options: { album: album }
+    options: { album: true }
     sizes: [2x2, 3x2]
   - tile: now_playing
     name: Tempo
     entity: media_player.pc_spotify
-    options: { album: both }
+    options: { album: true, bpm: sensor.bpm }
     sizes: [2x2, 3x2]
   - tile: now_playing
     name: Big volume display
     entity: media_player.pc_spotify
-    options: { overlay: volume, buttons: volume }
+    options: { volume_overlay: true, volume_buttons: true }
     sizes: [2x2, 3x2]
 
   # 6. Without the cover: the text takes the whole width
   - tile: now_playing
     name: No cover
     entity: media_player.pc_spotify
-    options: { cover: "off" }    # in quotes: a bare off is read as a truth value (0.4.1)
+    options: { cover: false }
     sizes: [2x1, 3x1]
 
   # 6b. A cover from a fixed address (option "Cover address"), for a player whose own picture the tile may not fetch.
@@ -122,32 +124,64 @@ tiles:
   - tile: now_playing
     name: Cover right
     entity: media_player.pc_spotify
-    options: { cover: right, volume_display: always }
+    options: { cover_side: right, volume_display: always }
     sizes: [2x1, 3x1, 2x2]
   - tile: now_playing
     name: Cover right, volume bar
     entity: media_player.pc_spotify
-    options: { cover: right, volume_bar: true, text_pos: bottom }
+    options: { cover_side: right, volume_bar: true, text_pos: bottom }
     sizes: [2x1, 3x2]
 
   # 6d. The text at the top or at the bottom of the space beside the cover (option "Position of the text")
   - tile: now_playing
     name: Text top
     entity: media_player.pc_spotify
-    options: { text_pos: top, album: album }
+    options: { text_pos: top, album: true }
     sizes: [2x2, 3x2]
   - tile: now_playing
     name: Text bottom
     entity: media_player.pc_spotify
-    options: { text_pos: bottom, album: album }
+    options: { text_pos: bottom, album: true }
     sizes: [2x2, 3x2]
 
   # 6e. The pause display: the pause sign over the whole tile while the player is paused
   - tile: now_playing
     name: Pause display
     entity: media_player.pc_paused
-    options: { overlay: pause }
+    options: { pause_overlay: true }
     sizes: [2x1, 2x2, 3x2]
+
+  # 6f. New in 1.1.0: centred text, the time left, the whole cover, a card colour while playing
+  - tile: now_playing
+    name: Text centred
+    entity: media_player.pc_spotify
+    options: { text_align: center, album: true }
+    sizes: [2x2, 3x2]
+  - tile: now_playing
+    name: Time left
+    entity: media_player.pc_spotify
+    options: { timeline: both, time_format: remaining }
+    sizes: [2x1, 3x2]
+  - tile: now_playing
+    name: Played and left
+    entity: media_player.pc_spotify
+    options: { timeline: both, time_format: both, volume_display: always }
+    sizes: [2x1, 3x2]
+  - tile: now_playing
+    name: Whole cover
+    entity: media_player.pc_spotify
+    options: { cover_fit: whole }
+    sizes: [2x1, 3x2]
+  - tile: now_playing
+    name: Card colour while playing
+    entity: media_player.pc_spotify
+    options: { card_color: blue, album: true, controls: true, volume_buttons: true, volume_bar: true }
+    sizes: [2x2, 3x2]
+  - tile: now_playing
+    name: Card colour, paused
+    entity: media_player.pc_paused
+    options: { card_color: blue, pause_overlay: true }
+    sizes: [2x2]
 
   # 7. A player without a picture: no empty grey square, the text takes the whole width
   - tile: now_playing
@@ -186,6 +220,16 @@ tiles:
     name: Idle
     entity: media_player.pc_idle
     sizes: [2x1, 2x2]
+  - tile: now_playing
+    name: Idle, own words
+    entity: media_player.pc_idle
+    options: { idle_text: "Quiet in the study" }
+    sizes: [2x1]
+  - tile: now_playing
+    name: Idle, empty tile
+    entity: media_player.pc_idle
+    options: { idle: blank }
+    sizes: [2x1]
 
   # 13. No player chosen yet: "Choose a player"
   - tile: now_playing

@@ -9,40 +9,67 @@ Two tiles for Tessera that show and control what a Home Assistant media player i
 The title in large letters, the artist below it, and an optional progress bar at the bottom.
 
 - While something plays, the title and the artist. While paused, the same, with the title dimmed.
-- When nothing plays, "Nothing playing"; before a player is chosen, "Choose a player".
+- When nothing plays, "Nothing playing" (or your own words, or an empty tile); before a player is chosen, "Choose a
+  player".
 - A title that is too wide for the tile gets a smaller font first, then ends in dots, as every label of the screen.
   So do an artist and an album that are too wide.
-- The option "Progress" shows a bar (its height is an option too, 2 to 16 pixels), the time (played / length), both, or
-  nothing. It needs the player to report `media_duration` and `media_position`; a player that does not shows neither.
-- The option "Volume display" shows the volume at the right end of the line over the progress bar, beside the time:
-  for three seconds after it changed, always, or never. It needs `volume_level`; a muted player shows "Muted".
-- A tap on the tile plays or pauses.
-- The album cover stands beside the title, when the tile is at least two cells wide and the screen can show pictures
-  (the small boards cannot). The option "Album cover" puts it at the left (default) or at the right of the text, or
-  switches it off.
-- The option "Buttons" adds buttons under the title: playback (previous, play/pause, next), volume (quieter, mute,
-  louder), or both. They need a tile of two rows or more. With the volume buttons, a tap on a volume display mutes too.
-- A tap on the progress bar jumps to that place in the song.
+- A tap on the tile plays or pauses; a tap on the progress bar jumps to that place in the song (option "Tap").
 
-### More options of this tile
+### Options of this tile
 
-- **Position of the text:** title, artist and album in the middle (default), at the top or at the bottom beside the
-  cover. At the top or the bottom, the text lines up with the cover's upper or lower edge.
-- **Big display:** a half see-through display over the whole tile, for the volume, for the pause, or both. Off by
-  default.
-  - Volume: for three seconds after the volume changes, the number and a speaker. With the volume buttons, a tap on it
-    mutes.
-  - Pause: while the player is paused, the pause sign.
-- **Text size:** small, medium (default) or large, for title, artist and album.
+The options most people change stand first in the tile's inspector:
+
+- **Progress:** a bar, the time, both, or nothing. It needs the player to report `media_duration` and
+  `media_position`; a player that does not shows neither.
+- **Playback buttons:** previous, play/pause and next under the text.
+- **Volume buttons:** quieter, mute and louder under the text. With them, a tap on a volume display mutes too. Both rows
+  of buttons need a tile of two rows or more.
+- **Album cover:** beside the text, when the tile is at least two cells wide and the screen can show pictures (the
+  small boards cannot). On by default.
+- **Album:** a line with the album under the artist, when the tile is high enough.
+- **Tempo sensor:** a sensor with the tempo of the music; when one is chosen, a line such as "138 BPM" under the artist
+  and the album (see "Tempo" below).
+- **Text size:** small, medium (default) or large, for the title, the artist and the lines under them.
 - **Volume bar:** an upright bar along the right edge of the tile; a tap on it sets the volume to that height. Needs two
   columns.
+
+The rest are in three groups, folded until you open them.
+
+**Cover and text**
+
+- **Side of the cover:** at the left (default) or at the right of the text.
+- **Fit of the cover:** fill the square and cut off what is over (default), or show the whole picture, for covers that
+  are not square.
+- **Cover address:** the address of a picture in Home Assistant, shown instead of the player's own picture, for
+  example a template image with the player's cover (see "The cover" below).
+- **Position of the text:** in the middle (default), at the top or at the bottom beside the cover. At the top or the
+  bottom, the text lines up with the cover's upper or lower edge.
+- **Alignment of the text:** at the left (default) or centred.
+
+**Progress and volume**
+
+- **Time:** played and total (`1:23 / 4:56`, default), the time left (`-3:33`), or played and left (`1:23 / -3:33`).
+- **Height of the progress bar:** 2 to 16 pixels.
 - **Colour of the bars:** the fill of the progress bar and the volume bar: the screen's accent (default), green,
   amber, red, blue, purple, or like the text. They are the core's colours, readable in light and dark; Tessera allows
   no colour of your own.
-- **Extra lines:** under the artist, the album, the tempo of the music (for example "138 BPM"), or both, when the tile
-  is high enough. The tempo comes from the tempo sensor chosen for the screen (see "Tempo" below).
-- **Cover address:** the address of a picture in Home Assistant, shown instead of the player's own picture, for
-  example a template image with the player's cover (see "The cover" below).
+- **Volume display:** the volume at the right end of the line over the progress bar, beside the time: for three
+  seconds after it changed (default), always, or never. It needs `volume_level`; a muted player shows "Muted".
+- **Big volume display:** for three seconds after the volume changes, the number and a speaker, half see-through over
+  the whole tile. With the volume buttons, a tap on it mutes.
+- **Volume step:** how much the volume buttons change the volume, 1 to 25 %. Empty (default): the player's own step,
+  often only 1 or 2 %. With a step, the buttons set the volume (`volume_set`), and quick taps add up.
+
+**Behaviour**
+
+- **Pause sign:** while the player is paused, a pause sign, half see-through over the whole tile.
+- **Card colour while playing:** the tile's card takes one of the screen's card colours (red, orange, yellow, green,
+  mint, blue, purple, pink, grey) while the player plays, and goes back to its own colour when it pauses or stops.
+  Off by default.
+- **Without playback:** while the player plays nothing, words (default) or an empty tile.
+- **Words without playback:** your own words instead of "Nothing playing".
+- **Tap:** what a tap away from the buttons and the volume bar does: play or pause and jump on the progress bar
+  (default), only play or pause, only jump, or nothing (for a tile that is touched by accident).
 
 ## Tile "SCMT button"
 
@@ -51,7 +78,8 @@ options and place as many of these tiles as you like, next to the "SCMT" tile.
 
 ## Setup
 
-1. Add the plugin to your screen in Tessera (Plugins) and build the screen.
+1. Add the plugin to your screen in Tessera (Plugins) and build the screen. SCMT 1.1.0 needs Tessera 0.4.98 or later
+   (plugin API 0.26).
 2. Place the tiles in the layout.
 3. In each tile's inspector, choose the media player. Any `media_player` entity works, for example the one that
    HASS.Agent makes from the Windows media session, or the Spotify integration.
@@ -68,17 +96,17 @@ ignores it.
 
 ## Tempo
 
-The choice "Tempo" of the option "Extra lines" of the "SCMT" tile shows the tempo of the music as a line under the
-artist. Home Assistant knows no tempo of its own, so it comes from a sensor, for example the one HASS.Agent makes from
+The option "Tempo sensor" of the "SCMT" tile shows the tempo of the music as a line under the artist (and the album).
+Home Assistant knows no tempo of its own, so it comes from a sensor, for example the one HASS.Agent makes from
 [BPM2SCMT](https://github.com/Schumey/BPM2SCMT), which measures what a Windows PC plays.
 
-1. In Tessera (Plugins), choose the sensor as the plugin's "Tempo sensor" for the screen, and build the screen. Its state
-   must be the tempo as a number (`138`); `unknown` or empty hides the line.
-2. In the tile's options, choose "Tempo" or "Album and tempo" under "Extra lines".
+In the tile's inspector, choose the sensor under "Tempo sensor". Its state must be the tempo as a number (`138`);
+`unknown` or empty hides the line. Tessera sends the sensor with the tile's data, so it needs no build, and another
+choice takes effect at once. Every tile has its own; leave it empty for no tempo.
 
 The tile shows the tempo while the player plays or is paused. After a new track it waits until the sensor has the new
 tempo (it was empty once and has a value again), at most 12 seconds, so that it does not show the tempo of the track
-before. The sensor is one per screen, not per tile: it belongs to the PC that plays, whichever player the tile shows.
+before.
 
 ## The cover
 
@@ -129,6 +157,6 @@ through the Supervisor, which refuses it (403), so the tile shows a grey block
 
 ## Privacy
 
-The plugin makes no network requests. It only reads what Home Assistant already knows about the chosen entity, and
+The plugin makes no network requests. It only reads what Home Assistant already knows about the chosen entities (the player and the tempo sensor), and
 calls the media player actions above on it when you tap a tile. The template image of the cover runs in Home Assistant,
 not in the plugin.

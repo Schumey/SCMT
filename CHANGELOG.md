@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1.0 - 2026-12-04
+
+- Adding the plugin no longer asks for a tempo sensor: Tessera did not let you add it while that field was empty. The
+  tempo sensor is now an option of the "SCMT" tile ("Tempo sensor"), chosen per tile and without a build; the tempo line
+  shows when one is chosen.
+- Needs Tessera 0.4.98 or later (plugin API 0.26), which allows 24 options per tile and groups of options. The options
+  that most people leave alone are in three groups: "Cover and text", "Progress and volume" and "Behaviour".
+- The options that 1.0.0 had joined into one choice are apart again: "Playback buttons" and "Volume buttons"; "Album
+  cover" (on or off) and "Side of the cover"; "Big volume display" and "Pause sign"; "Album" and the tempo sensor.
+- New options: "Fit of the cover" (fill the square or the whole picture), "Alignment of the text" (left or centred),
+  "Time" (played / total, the time left, or played / left), "Volume step" (the volume buttons' step in percent),
+  "Card colour while playing", "Without playback" and "Words without playback" (own words or an empty tile instead of
+  "Nothing playing"), and "Tap" (play/pause, jump on the progress bar, both or nothing).
+- The insides of the buttons and of the volume bar and the half see-through displays take the card's colour, also when
+  you gave the tile a colour in the editor.
+- **Update:** after the update, every "SCMT" tile is back at the defaults for the buttons, the cover (on, at the left),
+  the big displays and the extra lines (Tessera sends a tile only the options the manifest names). Set them again in
+  each tile's inspector, and choose the tempo sensor there if you used it. The other options keep their values.
+
 ## 1.0.0 - 2026-10-30
 
 - First stable version: the plugin is no longer marked as beta (`stage: stable`).

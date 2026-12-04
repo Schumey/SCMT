@@ -6,46 +6,74 @@ Zwei Kacheln für Tessera, die anzeigen und steuern, was ein Media Player in Hom
 
 ## Kachel „SCMT“
 
-Der Titel in großen Buchstaben, darunter der Interpret und unten optional ein Fortschrittsbalken.
+Der Titel in großer Schrift, darunter der Interpret und unten wahlweise ein Fortschrittsbalken.
 
-- Solange etwas läuft: Titel und Interpret. Bei Pause dasselbe, mit gedämpftem Titel.
-- Wenn nichts läuft: „Nichts läuft“; solange noch kein Player gewählt ist: „Player wählen“.
-- Ein Titel, der zu breit für die Kachel ist, bekommt zuerst eine kleinere Schrift und endet dann mit Punkten, wie
-  jede Beschriftung des Bildschirms. Ebenso ein Interpret und ein Album, die zu breit sind.
-- Die Option „Fortschritt“ zeigt einen Balken (seine Höhe ist auch eine Option, 2 bis 16 Pixel), die Zeit (gespielt /
-  Länge), beides oder nichts. Dafür muss der Player `media_duration` und `media_position` melden; sonst erscheint
-  weder das eine noch das andere.
-- Die Option „Lautstärkeanzeige“ zeigt die Lautstärke rechts in der Zeile über dem Fortschrittsbalken, neben der
-  Zeit: drei Sekunden nach einer Änderung, immer oder nie. Sie braucht `volume_level`; ein stummer Player zeigt „Stumm“.
-- Ein Tipp auf die Kachel startet oder pausiert die Wiedergabe.
-- Das Albumcover steht neben dem Titel, wenn die Kachel mindestens zwei Zellen breit ist und der Bildschirm Bilder
-  zeigen kann (die kleinen Boards können das nicht). Die Option „Albumcover“ setzt es links (Standard) oder rechts vom
-  Text, oder schaltet es ab.
-- Die Option „Tasten“ fügt Tasten unter dem Titel hinzu: Wiedergabe (zurück, Play/Pause, weiter), Lautstärke (leiser,
-  stumm, lauter) oder beides. Sie brauchen eine Kachel mit zwei Zeilen oder mehr. Mit den Lautstärke-Tasten schaltet
-  auch ein Tipp auf eine Lautstärkeanzeige stumm.
-- Ein Tipp auf den Fortschrittsbalken springt an diese Stelle im Titel.
+- Während etwas läuft, Titel und Interpret. Bei Pause dasselbe, mit gedimmtem Titel.
+- Läuft nichts, „Nichts läuft“ (oder eigene Worte, oder eine leere Kachel); bevor ein Player gewählt ist, „Player
+  wählen“.
+- Ein Titel, der zu breit für die Kachel ist, bekommt erst eine kleinere Schrift und endet dann in Punkten, wie jedes
+  Label des Bildschirms. Ebenso ein zu breiter Interpret und ein zu breites Album.
+- Ein Tipp auf die Kachel spielt ab oder pausiert; ein Tipp auf den Fortschrittsbalken springt an diese Stelle des
+  Titels (Option „Tippen“).
 
-### Weitere Optionen dieser Kachel
+### Optionen dieser Kachel
 
-- **Position des Textes:** Titel, Interpret und Album in der Mitte (Standard), oben oder unten neben dem Cover. Oben
-  oder unten schließt der Text bündig mit der Ober- oder Unterkante des Covers ab.
-- **Große Anzeige:** eine halb durchsichtige Anzeige über der ganzen Kachel, für die Lautstärke, für die Pause oder für
-  beides. Standardmäßig aus.
-  - Lautstärke: drei Sekunden nach einer Änderung der Lautstärke, mit der Zahl und einem Lautsprecher. Mit den
-    Lautstärke-Tasten schaltet ein Tipp darauf stumm.
-  - Pause: solange der Player pausiert ist, das Pause-Zeichen.
-- **Schriftgröße:** klein, mittel (Standard) oder groß, für Titel, Interpret und Album.
-- **Lautstärkeleiste:** eine aufrechte Leiste am rechten Rand der Kachel; ein Tipp darauf stellt die Lautstärke auf
+Die Optionen, die die meisten ändern, stehen im Inspektor der Kachel zuerst:
+
+- **Fortschritt:** ein Balken, die Zeit, beides oder nichts. Der Player muss dafür `media_duration` und
+  `media_position` melden; ein Player, der das nicht tut, zeigt keins von beiden.
+- **Wiedergabetasten:** Zurück, Play/Pause und Weiter unter dem Text.
+- **Lautstärketasten:** Leiser, Stumm und Lauter unter dem Text. Mit ihnen schaltet auch ein Tipp auf eine
+  Lautstärkeanzeige stumm. Beide Tastenreihen brauchen eine Kachel ab zwei Zeilen.
+- **Albumcover:** neben dem Text, wenn die Kachel mindestens zwei Zellen breit ist und der Bildschirm Bilder zeigen kann
+  (die kleinen Boards können das nicht). Standardmäßig an.
+- **Album:** eine Zeile mit dem Album unter dem Interpreten, wenn die Kachel hoch genug ist.
+- **Tempo-Sensor:** ein Sensor mit dem Tempo der Musik; ist einer gewählt, steht eine Zeile wie „138 BPM“ unter
+  Interpret und Album (siehe „Tempo“ unten).
+- **Schriftgröße:** klein, mittel (Standard) oder groß, für Titel, Interpret und die Zeilen darunter.
+- **Lautstärkeleiste:** eine senkrechte Leiste am rechten Rand der Kachel; ein Tipp darauf stellt die Lautstärke auf
   diese Höhe. Braucht zwei Spalten.
+
+Die übrigen stehen in drei Gruppen, zugeklappt, bis du sie öffnest.
+
+**Cover und Text**
+
+- **Seite des Covers:** links (Standard) oder rechts vom Text.
+- **Einpassen des Covers:** das Quadrat füllen und Überstehendes abschneiden (Standard), oder das ganze Bild zeigen,
+  für Cover, die nicht quadratisch sind.
+- **Cover-Adresse:** die Adresse eines Bildes in Home Assistant, das statt des eigenen Bildes des Players erscheint,
+  zum Beispiel ein Template-Bild mit dem Cover des Players (siehe „Das Cover“ unten).
+- **Position des Textes:** in der Mitte (Standard), oben oder unten neben dem Cover. Oben oder unten schließt der Text
+  mit der Ober- oder Unterkante des Covers ab.
+- **Ausrichtung des Textes:** links (Standard) oder mittig.
+
+**Fortschritt und Lautstärke**
+
+- **Zeit:** gespielt und gesamt (`1:23 / 4:56`, Standard), die Restzeit (`-3:33`) oder gespielt und Rest
+  (`1:23 / -3:33`).
+- **Höhe des Fortschrittsbalkens:** 2 bis 16 Pixel.
 - **Farbe der Balken:** die Füllung des Fortschrittsbalkens und der Lautstärkeleiste: die Akzentfarbe des Bildschirms
-  (Standard), Grün, Gelb, Rot, Blau, Lila oder wie der Text. Es sind die Farben des Kerns, hell und dunkel gut lesbar;
-  eigene Farben erlaubt Tessera nicht.
-- **Zusatzzeilen:** unter dem Interpreten das Album, das Tempo der Musik (zum Beispiel „138 BPM“) oder beides, wenn
-  die Kachel hoch genug ist. Das Tempo kommt vom Tempo-Sensor, der für den Bildschirm gewählt ist (siehe „Tempo“
-  unten).
-- **Cover-Adresse:** die Adresse eines Bildes in Home Assistant, das statt des eigenen Bildes des Players angezeigt
-  wird, zum Beispiel ein Template-Bild mit dem Cover des Players (siehe „Das Cover“ unten).
+  (Standard), Grün, Gelb, Rot, Blau, Lila oder wie der Text. Es sind die Farben des Kerns, hell und dunkel gut
+  lesbar; eigene Farben erlaubt Tessera nicht.
+- **Lautstärkeanzeige:** die Lautstärke rechts in der Zeile über dem Fortschrittsbalken, neben der Zeit: drei Sekunden
+  nach einer Änderung (Standard), immer oder nie. Braucht `volume_level`; ein stummer Player zeigt „Stumm“.
+- **Große Lautstärkeanzeige:** drei Sekunden nach einer Änderung der Lautstärke die Zahl und ein Lautsprecher, halb
+  durchsichtig über der ganzen Kachel. Mit den Lautstärketasten schaltet ein Tipp darauf stumm.
+- **Lautstärke-Schritt:** um wie viel die Lautstärketasten die Lautstärke ändern, 1 bis 25 %. Leer (Standard): der
+  eigene Schritt des Players, oft nur 1 oder 2 %. Mit einem Schritt setzen die Tasten die Lautstärke (`volume_set`),
+  und schnelle Tipps zählen zusammen.
+
+**Verhalten**
+
+- **Pausezeichen:** solange der Player pausiert, ein Pausezeichen, halb durchsichtig über der ganzen Kachel.
+- **Kartenfarbe beim Abspielen:** Die Karte der Kachel nimmt beim Abspielen eine der Kartenfarben des Bildschirms an
+  (Rot, Orange, Gelb, Grün, Mint, Blau, Lila, Rosa, Grau) und bekommt bei Pause oder Stopp wieder ihre eigene Farbe.
+  Standardmäßig aus.
+- **Ohne Wiedergabe:** solange der Player nichts spielt, Worte (Standard) oder eine leere Kachel.
+- **Worte ohne Wiedergabe:** eigene Worte statt „Nichts läuft“.
+- **Tippen:** was ein Tipp abseits der Tasten und der Lautstärkeleiste macht: abspielen oder pausieren und auf dem
+  Fortschrittsbalken springen (Standard), nur abspielen oder pausieren, nur springen, oder nichts (für eine Kachel, die
+  man aus Versehen berührt).
 
 ## Kachel „SCMT-Taste“
 
@@ -54,7 +82,8 @@ Optionen der Kachel, und du kannst beliebig viele dieser Kacheln neben der Kache
 
 ## Einrichtung
 
-1. Das Plugin in Tessera (Plugins) zum Bildschirm hinzufügen und den Bildschirm bauen.
+1. Das Plugin in Tessera (Plugins) zum Bildschirm hinzufügen und den Bildschirm bauen. SCMT 1.1.0 braucht Tessera
+   0.4.98 oder neuer (Plugin-API 0.26).
 2. Die Kacheln im Layout platzieren.
 3. Im Inspektor jeder Kachel den Media Player wählen. Jede `media_player`-Entity funktioniert, zum Beispiel die, die
    HASS.Agent aus der Windows-Mediensitzung macht, oder die Spotify-Integration.
@@ -72,18 +101,17 @@ davon nicht unterstützt, ignoriert sie.
 
 ## Tempo
 
-Die Auswahl „Tempo“ der Option „Zusatzzeilen“ der Kachel „SCMT“ zeigt das Tempo der Musik als Zeile unter dem
-Interpreten. Home Assistant kennt kein eigenes Tempo, deshalb kommt es von einem Sensor, zum Beispiel dem, den
-HASS.Agent aus [BPM2SCMT](https://github.com/Schumey/BPM2SCMT) macht; das misst, was ein Windows-PC abspielt.
+Die Option „Tempo-Sensor“ der Kachel „SCMT“ zeigt das Tempo der Musik als Zeile unter dem Interpreten (und dem Album).
+Home Assistant kennt kein eigenes Tempo, deshalb kommt es von einem Sensor, zum Beispiel dem, den HASS.Agent aus
+[BPM2SCMT](https://github.com/Schumey/BPM2SCMT) macht; das misst, was ein Windows-PC abspielt.
 
-1. In Tessera (Plugins) den Sensor als „Tempo-Sensor“ des Plugins für den Bildschirm wählen und den Bildschirm bauen.
-   Sein Zustand muss das Tempo als Zahl sein (`138`); `unknown` oder leer blendet die Zeile aus.
-2. In den Optionen der Kachel unter „Zusatzzeilen“ „Tempo“ oder „Album und Tempo“ wählen.
+Im Inspektor der Kachel den Sensor unter „Tempo-Sensor“ wählen. Sein Zustand muss das Tempo als Zahl sein (`138`);
+`unknown` oder leer blendet die Zeile aus. Tessera schickt den Sensor mit den Daten der Kachel, deshalb braucht er
+keinen Build, und eine andere Wahl wirkt sofort. Jede Kachel hat ihren eigenen; leer lassen für kein Tempo.
 
 Die Kachel zeigt das Tempo, solange der Player spielt oder pausiert ist. Nach einem neuen Titel wartet sie, bis der
 Sensor das neue Tempo hat (er war einmal leer und hat wieder einen Wert), höchstens 12 Sekunden, damit sie nicht das
-Tempo des vorigen Titels zeigt. Den Sensor gibt es einmal pro Bildschirm, nicht pro Kachel: Er gehört zu dem PC, der
-spielt, egal welchen Player die Kachel zeigt.
+Tempo des vorigen Titels zeigt.
 
 ## Das Cover
 
@@ -135,6 +163,6 @@ Eine Datei im Ordner `www` (`/local/...`) funktioniert mit der aktuellen Tessera
 
 ## Datenschutz
 
-Das Plugin macht keine Netzwerkanfragen. Es liest nur, was Home Assistant über die gewählte Entity schon weiß, und ruft
+Das Plugin macht keine Netzwerkanfragen. Es liest nur, was Home Assistant über die gewählten Entities (den Player und den Tempo-Sensor) schon weiß, und ruft
 bei einem Tipp auf eine Kachel die oben genannten Media-Player-Aktionen auf. Das Template-Bild für das Cover läuft in
 Home Assistant, nicht im Plugin.

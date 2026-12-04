@@ -6,44 +6,75 @@ Deux tuiles pour Tessera qui affichent et commandent ce que lit un lecteur multi
 
 ## Tuile « SCMT »
 
-Le titre en grandes lettres, l'artiste dessous, et en bas une barre de progression facultative.
+Le titre en grandes lettres, l'artiste en dessous et, au choix, une barre de progression en bas.
 
-- Pendant la lecture : le titre et l'artiste. En pause : la même chose, avec le titre atténué.
-- Quand rien ne joue : « Aucune lecture » ; tant qu'aucun lecteur n'est choisi : « Choisir un lecteur ».
-- Un titre trop large pour la tuile reçoit d'abord une police plus petite, puis se termine par des points de
-  suspension, comme chaque texte de l'écran. De même pour un artiste et un album trop larges.
-- L'option « Progression » affiche une barre (sa hauteur est aussi une option, de 2 à 16 pixels), le temps (écoulé /
-  durée), les deux, ou rien. Le lecteur doit indiquer `media_duration` et `media_position` ; sinon rien ne s'affiche.
-- L'option « Affichage du volume » montre le volume à droite de la ligne au-dessus de la barre de progression, à côté
-  du temps : pendant trois secondes après un changement, toujours, ou jamais. Elle demande `volume_level` ; un lecteur en sourdine affiche « Muet ».
-- Un appui sur la tuile lance ou met en pause la lecture.
-- La pochette de l'album se place à côté du titre quand la tuile fait au moins deux cellules de large et que l'écran
-  peut afficher des images (les petites cartes ne le peuvent pas). L'option « Pochette de l'album » la place à gauche
-  (par défaut) ou à droite du texte, ou la désactive.
-- L'option « Boutons » ajoute des boutons sous le titre : lecture (précédent, lecture/pause, suivant), volume (moins
-  fort, muet, plus fort) ou les deux. Ils demandent une tuile d'au moins deux lignes. Avec les boutons de volume, un
-  appui sur un affichage du volume coupe aussi le son.
-- Un appui sur la barre de progression saute à cet endroit du morceau.
+- Pendant la lecture, le titre et l'artiste. En pause, la même chose, avec le titre atténué.
+- Quand rien ne joue, « Aucune lecture » (ou vos propres mots, ou une tuile vide) ; avant le choix d'un lecteur,
+  « Choisir un lecteur ».
+- Un titre trop large pour la tuile prend d'abord une police plus petite, puis se termine par des points, comme toute
+  étiquette de l'écran. De même pour un artiste et un album trop larges.
+- Un appui sur la tuile lance la lecture ou la met en pause ; un appui sur la barre de progression va à cet endroit du
+  morceau (option « Appui »).
 
-### Autres options de cette tuile
+### Options de cette tuile
 
-- **Position du texte :** titre, artiste et album au milieu (par défaut), en haut ou en bas à côté de la pochette. En
-  haut ou en bas, le texte s'aligne sur le bord supérieur ou inférieur de la pochette.
-- **Grand affichage :** un affichage semi-transparent sur toute la tuile, pour le volume, pour la pause ou pour les
-  deux. Désactivé par défaut.
-  - Volume : pendant trois secondes après un changement de volume, le nombre et un haut-parleur. Avec les boutons de volume,
-    un appui dessus coupe le son.
-  - Pause : tant que le lecteur est en pause, le symbole de pause.
-- **Taille du texte :** petite, moyenne (par défaut) ou grande, pour le titre, l'artiste et l'album.
-- **Barre de volume :** une barre verticale au bord droit de la tuile ; un appui dessus règle le volume à cette
+Les options que la plupart changent viennent en premier dans l'inspecteur de la tuile :
+
+- **Progression :** une barre, le temps, les deux, ou rien. Le lecteur doit pour cela indiquer `media_duration` et
+  `media_position` ; un lecteur qui ne le fait pas n'affiche ni l'un ni l'autre.
+- **Touches de lecture :** précédent, lecture/pause et suivant sous le texte.
+- **Touches de volume :** moins fort, muet et plus fort sous le texte. Avec elles, un appui sur un affichage du volume
+  coupe aussi le son. Les deux rangées de touches demandent une tuile de deux rangées ou plus.
+- **Pochette :** à côté du texte, si la tuile fait au moins deux cases de large et que l'écran peut montrer des images
+  (les petites cartes ne le peuvent pas). Activée par défaut.
+- **Album :** une ligne avec l'album sous l'artiste, si la tuile est assez haute.
+- **Capteur de tempo :** un capteur avec le tempo de la musique ; s'il y en a un, une ligne comme « 138 BPM » sous
+  l'artiste et l'album (voir « Tempo » plus bas).
+- **Taille du texte :** petite, moyenne (par défaut) ou grande, pour le titre, l'artiste et les lignes en dessous.
+- **Barre de volume :** une barre verticale le long du bord droit de la tuile ; un appui dessus règle le volume à cette
   hauteur. Demande deux colonnes.
-- **Couleur des barres :** le remplissage de la barre de progression et de la barre de volume : la couleur d'accent de
-  l'écran (par défaut), vert, ambre, rouge, bleu, violet ou comme le texte. Ce sont les couleurs du cœur, lisibles en
-  clair et en sombre ; Tessera n'autorise pas de couleur personnalisée.
-- **Lignes en plus :** sous l'artiste, l'album, le tempo de la musique (par exemple « 138 BPM ») ou les deux, quand la
-  tuile est assez haute. Le tempo vient du capteur de tempo choisi pour l'écran (voir « Tempo » plus bas).
-- **Adresse de la pochette :** l'adresse d'une image dans Home Assistant, affichée à la place de l'image du lecteur,
+
+Les autres sont dans trois groupes, repliés jusqu'à ce que vous les ouvriez.
+
+**Pochette et texte**
+
+- **Côté de la pochette :** à gauche (par défaut) ou à droite du texte.
+- **Cadrage de la pochette :** remplir le carré et couper ce qui dépasse (par défaut), ou montrer l'image entière,
+  pour les pochettes qui ne sont pas carrées.
+- **Adresse de la pochette :** l'adresse d'une image dans Home Assistant, montrée à la place de l'image du lecteur,
   par exemple une image de modèle avec la pochette du lecteur (voir « La pochette » plus bas).
+- **Position du texte :** au milieu (par défaut), en haut ou en bas à côté de la pochette. En haut ou en bas, le texte
+  s'aligne sur le bord supérieur ou inférieur de la pochette.
+- **Alignement du texte :** à gauche (par défaut) ou centré.
+
+**Progression et volume**
+
+- **Temps :** écoulé et total (`1:23 / 4:56`, par défaut), le temps restant (`-3:33`), ou écoulé et restant
+  (`1:23 / -3:33`).
+- **Hauteur de la barre de progression :** de 2 à 16 pixels.
+- **Couleur des barres :** le remplissage de la barre de progression et de la barre de volume : la couleur d'accent de
+  l'écran (par défaut), vert, ambre, rouge, bleu, violet, ou comme le texte. Ce sont les couleurs du cœur, lisibles en
+  clair et en sombre ; Tessera n'autorise pas de couleur à soi.
+- **Affichage du volume :** le volume au bout droit de la ligne au-dessus de la barre de progression, à côté du temps :
+  pendant trois secondes après un changement (par défaut), toujours, ou jamais. Demande `volume_level` ; un lecteur
+  muet affiche « Muet ».
+- **Grand affichage du volume :** pendant trois secondes après un changement de volume, le nombre et un haut-parleur, à
+  demi transparents sur toute la tuile. Avec les touches de volume, un appui dessus coupe le son.
+- **Pas du volume :** de combien les touches de volume changent le volume, de 1 à 25 %. Vide (par défaut) : le pas du
+  lecteur lui-même, souvent 1 ou 2 % seulement. Avec un pas, les touches règlent le volume (`volume_set`), et les
+  appuis rapides s'additionnent.
+
+**Comportement**
+
+- **Signe de pause :** tant que le lecteur est en pause, un signe de pause à demi transparent sur toute la tuile.
+- **Couleur de la carte en lecture :** la carte de la tuile prend une des couleurs de carte de l'écran (rouge, orange,
+  jaune, vert, menthe, bleu, violet, rose, gris) pendant la lecture, et reprend sa propre couleur en pause ou à
+  l'arrêt. Désactivée par défaut.
+- **Sans lecture :** tant que le lecteur ne joue rien, des mots (par défaut) ou une tuile vide.
+- **Mots sans lecture :** vos propres mots au lieu de « Aucune lecture ».
+- **Appui :** ce que fait un appui en dehors des touches et de la barre de volume : lecture/pause et saut sur la barre
+  de progression (par défaut), lecture/pause seulement, saut seulement, ou rien (pour une tuile qu'on touche par
+  mégarde).
 
 ## Tuile « Bouton SCMT »
 
@@ -52,7 +83,8 @@ les options de la tuile et placez autant de ces tuiles que vous voulez, à côt�
 
 ## Mise en place
 
-1. Ajoutez le plugin à votre écran dans Tessera (Plugins) et compilez l'écran.
+1. Ajoutez le plugin à votre écran dans Tessera (Plugins) et compilez l'écran. SCMT 1.1.0 demande Tessera 0.4.98 ou
+   plus récent (API de plugin 0.26).
 2. Placez les tuiles dans la mise en page.
 3. Dans l'inspecteur de chaque tuile, choisissez le lecteur. Toute entité `media_player` convient, par exemple celle que
    HASS.Agent crée à partir de la session multimédia de Windows, ou l'intégration Spotify.
@@ -70,18 +102,18 @@ prend pas l'une d'elles en charge l'ignore.
 
 ## Tempo
 
-Le choix « Tempo » de l'option « Lignes en plus » de la tuile « SCMT » affiche le tempo de la musique sur une ligne sous
-l'artiste. Home Assistant ne connaît pas de tempo par lui-même : il vient donc d'un capteur, par exemple celui que
-HASS.Agent crée à partir de [BPM2SCMT](https://github.com/Schumey/BPM2SCMT), qui mesure ce que joue un PC Windows.
+L'option « Capteur de tempo » de la tuile « SCMT » affiche le tempo de la musique en ligne sous l'artiste (et l'album).
+Home Assistant ne connaît pas de tempo par lui-même : il vient donc d'un capteur, par exemple celui que HASS.Agent crée
+à partir de [BPM2SCMT](https://github.com/Schumey/BPM2SCMT), qui mesure ce que joue un PC Windows.
 
-1. Dans Tessera (Plugins), choisissez le capteur comme « Capteur de tempo » du plugin pour l'écran, puis construisez
-   l'écran. Son état doit être le tempo sous forme de nombre (`138`) ; `unknown` ou vide masque la ligne.
-2. Dans les options de la tuile, choisissez « Tempo » ou « Album et tempo » sous « Lignes en plus ».
+Dans l'inspecteur de la tuile, choisissez le capteur sous « Capteur de tempo ». Son état doit être le tempo sous forme
+de nombre (`138`) ; `unknown` ou vide masque la ligne. Tessera envoie le capteur avec les données de la tuile : il ne
+demande donc aucune compilation, et un autre choix agit tout de suite. Chaque tuile a le sien ; laissez vide pour aucun
+tempo.
 
 La tuile affiche le tempo tant que le lecteur joue ou est en pause. Après un nouveau morceau, elle attend que le capteur
 ait le nouveau tempo (il a été vide une fois et a de nouveau une valeur), au plus 12 secondes, pour ne pas afficher le
-tempo du morceau précédent. Le capteur est unique par écran, pas par tuile : il appartient au PC qui joue, quel que soit
-le lecteur que montre la tuile.
+tempo du morceau précédent.
 
 ## La pochette
 
@@ -133,6 +165,6 @@ récupère `/local/` via le Supervisor, qui le refuse (403), donc la tuile affic
 
 ## Confidentialité
 
-Le plugin ne fait aucune requête réseau. Il lit seulement ce que Home Assistant sait déjà de l'entité choisie, et
+Le plugin ne fait aucune requête réseau. Il lit seulement ce que Home Assistant sait déjà des entités choisies (le lecteur et le capteur de tempo), et
 appelle les actions du lecteur citées plus haut quand vous appuyez sur une tuile. L'image de modèle de la pochette
 s'exécute dans Home Assistant, pas dans le plugin.

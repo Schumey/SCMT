@@ -1,5 +1,28 @@
 # Änderungsprotokoll
 
+## 1.1.0 - 2026-12-04
+
+- Beim Hinzufügen fragt das Plugin nicht mehr nach einem Tempo-Sensor: Tessera ließ es nicht hinzufügen, solange das
+  Feld leer war. Der Tempo-Sensor ist jetzt eine Option der Kachel „SCMT“ („Tempo-Sensor“), pro Kachel gewählt und ohne
+  Build; die Tempo-Zeile erscheint, wenn einer gewählt ist.
+- Braucht Tessera 0.4.98 oder neuer (Plugin-API 0.26), das 24 Optionen pro Kachel und Gruppen von Optionen erlaubt. Die
+  Optionen, die die meisten nicht anfassen, stehen in drei Gruppen: „Cover und Text“, „Fortschritt und Lautstärke“ und
+  „Verhalten“.
+- Die Optionen, die 1.0.0 zu einer Auswahl zusammengelegt hatte, sind wieder getrennt: „Wiedergabetasten“ und
+  „Lautstärketasten“; „Albumcover“ (an oder aus) und „Seite des Covers“; „Große Lautstärkeanzeige“ und „Pausezeichen“;
+  „Album“ und der Tempo-Sensor.
+- Neue Optionen: „Einpassen des Covers“ (Quadrat füllen oder ganzes Bild), „Ausrichtung des Textes“ (links oder
+  mittig), „Zeit“ (gespielt / gesamt, Restzeit oder gespielt / Rest), „Lautstärke-Schritt“ (Schritt der
+  Lautstärketasten in Prozent), „Kartenfarbe beim Abspielen“, „Ohne Wiedergabe“ und „Worte ohne Wiedergabe“ (eigene
+  Worte oder eine leere Kachel statt „Nichts läuft“) und „Tippen“ (Play/Pause, Springen auf dem Fortschrittsbalken,
+  beides oder nichts).
+- Das Innere der Tasten und der Lautstärkeleiste und die halb durchsichtigen Anzeigen nehmen die Farbe der Karte an,
+  auch wenn du der Kachel im Editor eine Farbe gegeben hast.
+- **Update:** Nach dem Update steht jede Kachel „SCMT“ bei den Tasten, dem Cover (an, links), den großen Anzeigen und
+  den Zusatzzeilen wieder auf den Standardwerten (Tessera schickt einer Kachel nur die Optionen, die das Manifest
+  nennt). Setze sie im Inspektor jeder Kachel neu und wähle dort den Tempo-Sensor, falls du ihn genutzt hast. Die
+  übrigen Optionen behalten ihre Werte.
+
 ## 1.0.0 - 2026-10-30
 
 - Erste stabile Version: Das Plugin ist nicht mehr als Beta gekennzeichnet (`stage: stable`).

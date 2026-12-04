@@ -1,5 +1,26 @@
 # Wijzigingenlogboek
 
+## 1.1.0 - 2026-12-04
+
+- Bij het toevoegen vraagt de plugin niet meer om een temposensor: Tessera liet hem niet toevoegen zolang dat veld leeg
+  was. De temposensor is nu een optie van de tegel „SCMT” („Temposensor”), per tegel gekozen en zonder bouwen; de
+  temporegel verschijnt als er een gekozen is.
+- Vraagt Tessera 0.4.98 of nieuwer (plugin-API 0.26), dat 24 opties per tegel en groepen van opties toestaat. De opties
+  die de meesten laten staan, zitten in drie groepen: „Hoes en tekst”, „Voortgang en volume” en „Gedrag”.
+- De opties die 1.0.0 tot één keuze had samengevoegd, zijn weer apart: „Afspeelknoppen” en „Volumeknoppen”;
+  „Albumhoes” (aan of uit) en „Kant van de hoes”; „Grote volumeweergave” en „Pauzeteken”; „Album” en de temposensor.
+- Nieuwe opties: „Passen van de hoes” (vierkant vullen of hele afbeelding), „Uitlijning van de tekst” (links of
+  gecentreerd), „Tijd” (gespeeld / totaal, resterende tijd, of gespeeld / resterend), „Volumestap” (de stap van de
+  volumeknoppen in procent), „Kaartkleur bij afspelen”, „Zonder afspelen” en „Woorden zonder afspelen” (eigen woorden
+  of een lege tegel in plaats van „Er wordt niets afgespeeld”) en „Tikken” (afspelen/pauze, springen op de
+  voortgangsbalk, beide of niets).
+- De binnenkant van de knoppen en de volumebalk en de half doorzichtige weergaven nemen de kleur van de kaart aan, ook
+  als je de tegel in de editor een kleur hebt gegeven.
+- **Bijwerken:** na de update staat elke tegel „SCMT” bij de knoppen, de hoes (aan, links), de grote weergaven en de
+  extra regels weer op de standaardwaarden (Tessera stuurt een tegel alleen de opties die het manifest noemt). Stel ze
+  opnieuw in in de inspector van elke tegel en kies daar de temposensor als je die gebruikte. De andere opties houden
+  hun waarden.
+
 ## 1.0.0 - 2026-10-30
 
 - Eerste stabiele versie: de plugin is niet langer als bèta gemarkeerd (`stage: stable`).

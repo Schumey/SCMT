@@ -6,45 +6,75 @@ Dos tarjetas para Tessera que muestran y controlan lo que reproduce un reproduct
 
 ## Tarjeta «SCMT»
 
-El título en letras grandes, debajo el artista y, abajo, una barra de progreso opcional.
+El título en letras grandes, el artista debajo y, si quieres, una barra de progreso abajo.
 
-- Mientras suena algo: el título y el artista. En pausa: lo mismo, con el título atenuado.
-- Cuando no suena nada: «Nada en reproducción»; mientras no se haya elegido reproductor: «Elegir reproductor».
-- Un título demasiado ancho para la tarjeta recibe primero una letra más pequeña y después termina en puntos
-  suspensivos, como cada texto de la pantalla. Igual un artista y un álbum demasiado anchos.
-- La opción «Progreso» muestra una barra (su altura también es una opción, de 2 a 16 píxeles), el tiempo (reproducido /
-  duración), ambos o nada. El reproductor debe informar de `media_duration` y `media_position`; si no, no se muestra
-  ninguno.
-- La opción «Indicador de volumen» muestra el volumen a la derecha de la línea sobre la barra de progreso, junto al
-  tiempo: durante tres segundos tras un cambio, siempre o nunca. Necesita `volume_level`; un reproductor silenciado muestra «Silenciado».
-- Un toque en la tarjeta reproduce o pausa.
-- La carátula del álbum aparece junto al título cuando la tarjeta tiene al menos dos celdas de ancho y la pantalla puede
-  mostrar imágenes (las placas pequeñas no pueden). La opción «Carátula del álbum» la pone a la izquierda (por defecto)
-  o a la derecha del texto, o la desactiva.
-- La opción «Botones» añade botones bajo el título: reproducción (anterior, reproducir/pausa, siguiente), volumen (más
-  bajo, silencio, más alto) o ambos. Necesitan una tarjeta de dos filas o más. Con los botones de volumen, un toque en
-  un indicador de volumen también silencia.
-- Un toque en la barra de progreso salta a ese punto del tema.
+- Mientras algo suena, el título y el artista. En pausa, lo mismo, con el título atenuado.
+- Cuando no suena nada, «Nada en reproducción» (o tus propias palabras, o una tarjeta vacía); antes de elegir un
+  reproductor, «Elegir reproductor».
+- Un título demasiado ancho para la tarjeta recibe primero una letra más pequeña y luego termina en puntos, como toda
+  etiqueta de la pantalla. Igual un artista y un álbum demasiado anchos.
+- Un toque en la tarjeta reproduce o pausa; un toque en la barra de progreso salta a ese punto de la canción (opción
+  «Toque»).
 
-### Más opciones de esta tarjeta
+### Opciones de esta tarjeta
 
-- **Posición del texto:** título, artista y álbum en el centro (por defecto), arriba o abajo junto a la carátula.
-  Arriba o abajo, el texto se alinea con el borde superior o inferior de la carátula.
-- **Indicador grande:** un indicador semitransparente sobre toda la tarjeta, para el volumen, para la pausa o para
-  ambos. Desactivado por defecto.
-  - Volumen: durante tres segundos tras un cambio de volumen, el número y un altavoz. Con los botones de volumen, un
-    toque en él silencia.
-  - Pausa: mientras el reproductor está en pausa, el símbolo de pausa.
-- **Tamaño del texto:** pequeño, mediano (por defecto) o grande, para el título, el artista y el álbum.
-- **Barra de volumen:** una barra vertical en el borde derecho de la tarjeta; un toque en ella ajusta el volumen a esa
-  altura. Necesita dos columnas.
+Las opciones que la mayoría cambia aparecen primero en el inspector de la tarjeta:
+
+- **Progreso:** una barra, el tiempo, ambos o nada. El reproductor debe indicar `media_duration` y `media_position`;
+  uno que no lo hace no muestra ninguno de los dos.
+- **Botones de reproducción:** anterior, reproducir/pausa y siguiente bajo el texto.
+- **Botones de volumen:** más bajo, silencio y más alto bajo el texto. Con ellos, un toque en un indicador de volumen
+  también silencia. Las dos filas de botones necesitan una tarjeta de dos filas o más.
+- **Portada:** junto al texto, si la tarjeta tiene al menos dos celdas de ancho y la pantalla puede mostrar imágenes
+  (las placas pequeñas no pueden). Activada por defecto.
+- **Álbum:** una línea con el álbum bajo el artista, si la tarjeta es lo bastante alta.
+- **Sensor de tempo:** un sensor con el tempo de la música; si hay uno elegido, una línea como «138 BPM» bajo el artista
+  y el álbum (ver «Tempo» más abajo).
+- **Tamaño del texto:** pequeño, mediano (por defecto) o grande, para el título, el artista y las líneas de debajo.
+- **Barra de volumen:** una barra vertical a lo largo del borde derecho de la tarjeta; un toque en ella pone el volumen
+  a esa altura. Necesita dos columnas.
+
+Las demás están en tres grupos, plegados hasta que los abras.
+
+**Portada y texto**
+
+- **Lado de la portada:** a la izquierda (por defecto) o a la derecha del texto.
+- **Ajuste de la portada:** llenar el cuadrado y recortar lo que sobra (por defecto), o mostrar la imagen entera, para
+  portadas que no son cuadradas.
+- **Dirección de la carátula:** la dirección de una imagen en Home Assistant, mostrada en lugar de la imagen del propio
+  reproductor, por ejemplo una imagen de plantilla con la carátula del reproductor (ver «La carátula» más abajo).
+- **Posición del texto:** en el centro (por defecto), arriba o abajo junto a la portada. Arriba o abajo, el texto se
+  alinea con el borde superior o inferior de la portada.
+- **Alineación del texto:** a la izquierda (por defecto) o centrado.
+
+**Progreso y volumen**
+
+- **Tiempo:** reproducido y total (`1:23 / 4:56`, por defecto), el tiempo restante (`-3:33`), o reproducido y
+  restante (`1:23 / -3:33`).
+- **Altura de la barra de progreso:** de 2 a 16 píxeles.
 - **Color de las barras:** el relleno de la barra de progreso y de la barra de volumen: el color de acento de la
-  pantalla (por defecto), verde, ámbar, rojo, azul, morado o como el texto. Son los colores del núcleo, legibles en
+  pantalla (por defecto), verde, ámbar, rojo, azul, morado, o como el texto. Son los colores del núcleo, legibles en
   claro y en oscuro; Tessera no permite colores propios.
-- **Líneas extra:** bajo el artista, el álbum, el tempo de la música (por ejemplo «138 BPM») o ambos, cuando la
-  tarjeta es lo bastante alta. El tempo viene del sensor de tempo elegido para la pantalla (ver «Tempo» más abajo).
-- **Dirección de la carátula:** la dirección de una imagen en Home Assistant, que se muestra en lugar de la imagen
-  del reproductor, por ejemplo una imagen de plantilla con la carátula del reproductor (véase «La carátula» más abajo).
+- **Indicador de volumen:** el volumen en el extremo derecho de la línea sobre la barra de progreso, junto al tiempo:
+  durante tres segundos tras un cambio (por defecto), siempre o nunca. Necesita `volume_level`; un reproductor
+  silenciado muestra «Silenciado».
+- **Indicador grande de volumen:** durante tres segundos tras un cambio de volumen, el número y un altavoz, medio
+  transparentes sobre toda la tarjeta. Con los botones de volumen, un toque en él silencia.
+- **Paso del volumen:** cuánto cambian el volumen los botones de volumen, de 1 a 25 %. Vacío (por defecto): el paso del
+  propio reproductor, a menudo solo 1 o 2 %. Con un paso, los botones fijan el volumen (`volume_set`) y los toques
+  rápidos se suman.
+
+**Comportamiento**
+
+- **Signo de pausa:** mientras el reproductor está en pausa, un signo de pausa medio transparente sobre toda la
+  tarjeta.
+- **Color de la tarjeta al reproducir:** la tarjeta toma uno de los colores de tarjeta de la pantalla (rojo, naranja,
+  amarillo, verde, menta, azul, morado, rosa, gris) mientras el reproductor reproduce, y vuelve a su propio color en
+  pausa o parada. Desactivado por defecto.
+- **Sin reproducción:** mientras el reproductor no reproduce nada, palabras (por defecto) o una tarjeta vacía.
+- **Palabras sin reproducción:** tus propias palabras en lugar de «Nada en reproducción».
+- **Toque:** lo que hace un toque fuera de los botones y de la barra de volumen: reproducir/pausa y saltar en la barra
+  de progreso (por defecto), solo reproducir/pausa, solo saltar, o nada (para una tarjeta que se toca sin querer).
 
 ## Tarjeta «Botón SCMT»
 
@@ -53,7 +83,8 @@ opciones de la tarjeta y coloca tantas de estas tarjetas como quieras, junto a l
 
 ## Puesta en marcha
 
-1. Añade el plugin a tu pantalla en Tessera (Plugins) y compila la pantalla.
+1. Añade el plugin a tu pantalla en Tessera (Plugins) y compila la pantalla. SCMT 1.1.0 necesita Tessera 0.4.98 o
+   posterior (API de plugins 0.26).
 2. Coloca las tarjetas en el diseño.
 3. En el inspector de cada tarjeta, elige el reproductor. Sirve cualquier entidad `media_player`, por ejemplo la que
    HASS.Agent crea a partir de la sesión multimedia de Windows, o la integración de Spotify.
@@ -71,18 +102,17 @@ admita alguna de ellas la ignora.
 
 ## Tempo
 
-La elección «Tempo» de la opción «Líneas extra» de la tarjeta «SCMT» muestra el tempo de la música en una línea bajo el
-artista. Home Assistant no conoce un tempo propio, así que viene de un sensor, por ejemplo el que HASS.Agent crea a
+La opción «Sensor de tempo» de la tarjeta «SCMT» muestra el tempo de la música como línea bajo el artista (y el
+álbum). Home Assistant no conoce un tempo propio, así que viene de un sensor, por ejemplo el que HASS.Agent crea a
 partir de [BPM2SCMT](https://github.com/Schumey/BPM2SCMT), que mide lo que reproduce un PC con Windows.
 
-1. En Tessera (Plugins), elige el sensor como «Sensor de tempo» del plugin para la pantalla y compila la pantalla. Su
-   estado debe ser el tempo como número (`138`); `unknown` o vacío oculta la línea.
-2. En las opciones de la tarjeta, elige «Tempo» o «Álbum y tempo» en «Líneas extra».
+En el inspector de la tarjeta, elige el sensor en «Sensor de tempo». Su estado debe ser el tempo como número (`138`);
+`unknown` o vacío oculta la línea. Tessera envía el sensor con los datos de la tarjeta, así que no hace falta compilar,
+y otra elección surte efecto al momento. Cada tarjeta tiene el suyo; déjalo vacío para no mostrar tempo.
 
 La tarjeta muestra el tempo mientras el reproductor suena o está en pausa. Tras una pista nueva espera a que el sensor
 tenga el nuevo tempo (estuvo vacío una vez y vuelve a tener un valor), como mucho 12 segundos, para no mostrar el tempo
-de la pista anterior. El sensor es uno por pantalla, no por tarjeta: pertenece al PC que reproduce, sea cual sea el
-reproductor que muestra la tarjeta.
+de la pista anterior.
 
 ## La carátula
 
@@ -135,6 +165,6 @@ través del Supervisor, que lo rechaza (403), así que la tarjeta muestra un blo
 
 ## Privacidad
 
-El plugin no hace peticiones de red. Solo lee lo que Home Assistant ya sabe de la entidad elegida y llama a las acciones
+El plugin no hace peticiones de red. Solo lee lo que Home Assistant ya sabe de las entidades elegidas (el reproductor y el sensor de tempo) y llama a las acciones
 del reproductor mencionadas arriba cuando tocas una tarjeta. La imagen de plantilla de la carátula se ejecuta en Home
 Assistant, no en el plugin.

@@ -1,16 +1,4 @@
-# What a screen gets when it takes this plugin: the component, configured. Tessera includes this file from the screen's
-# <name>.plugins.yaml with BPM filled in (the input chosen when the plugin was added), and adds this plugin's
-# components/ folder as an ESPHome external component.
-defaults:
-  BPM: sensor.bpm
-
-# The tempo of the music, straight from Home Assistant, for the tile's option "Tempo" (for example the sensor that
-# HASS.Agent makes from BPM2SCMT). An entity that does not exist only leaves the tempo empty.
-sensor:
-  - platform: homeassistant
-    id: scmt_bpm
-    entity_id: ${BPM}
-    internal: true
-
+# What a screen gets when it takes this plugin: the component. Tessera includes this file from the screen's
+# <name>.plugins.yaml and adds this plugin's components/ folder as an ESPHome external component. The tempo sensor is
+# a tile's option since 1.1.0: the app sends it with the tile's data, so nothing of it is built into the screen.
 scmt:
-  bpm: scmt_bpm

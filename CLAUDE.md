@@ -45,15 +45,25 @@ Weitere Fakten aus dem Tessera-Code, falls das Thema wiederkommt:
   Cover-Automation über `/local/` ist aus README und Repo entfernt: Tessera 0.4.88 holt `/local/` über den Supervisor
   und bekommt 403 (MaxGramser/tessera-plugins#6).
 
-- Tempo (0.12.0): Eine Kachel bekommt nur ihre eine Entität. Deshalb liest `plugin.yaml` den BPM-Sensor als
-  `homeassistant`-Sensor (Eingabe `bpm` pro Bildschirm, `read_entities: ["{bpm}"]`), und die Kachel-Option schaltet
-  nur die Zeile unter dem Interpreten ein. Sensor beim Nutzer: `sensor.wohnzimmer_heimrechner_bpm` (HASS.Agent liest
-  ihn aus BPM2SCMT, Repo Schumey/BPM2SCMT).
+- Tempo (seit 1.1.0): Der BPM-Sensor ist die Kachel-Option `bpm` (`kind: entity`, API 0.15); die App schickt ihn in
+  `on_state` unter `data["entities"]["bpm"]`, kein Build nötig. Vorher (0.12.0–1.0.0) war er ein Plugin-Input pro
+  Bildschirm mit `homeassistant`-Sensor in `plugin.yaml`; das wurde aufgegeben, weil Tessera beim Hinzufügen jedes
+  Input-Feld verlangt (Inputs können nicht optional sein, Discord-Meldung 2026-12-04). Sensor beim Nutzer:
+  `sensor.wohnzimmer_heimrechner_bpm` (HASS.Agent liest ihn aus BPM2SCMT, Repo Schumey/BPM2SCMT).
+- Optionen (1.1.0, `api: "0.26"`, Tessera ≥ 0.4.98): `now_playing` hat 24 Optionen, das Maximum; acht ohne Gruppe,
+  der Rest in den Gruppen `grp_cover_text`, `grp_progress`, `grp_behaviour`. Die in 0.9.0/0.13.0 zusammengelegten
+  Auswahlen sind wieder einzelne Optionen. Wichtig für künftige Umbauten: Tessera (`Plugins.values_of()` in
+  `screen_manager/app/plugins.py`) schickt nur Optionen, die das aktuelle Manifest kennt, mit dessen Defaults, und
+  verwirft Werte vom falschen Typ. Alte Options-IDs im Code mitzulesen bringt also nichts; Umbenennen oder Typwechsel
+  setzt die Option auf allen Kacheln zurück (steht dann im CHANGELOG als Update-Hinweis).
+- Prüfstand und 1.1.0: Er schickt die `entities` der Kachel-Optionen nicht mit, die Tempo-Zeile ist dort nie zu sehen
+  (nur am Display prüfbar). Er rendert nur einen Teil der Beispiele aus `preview.yaml`; für bestimmte Beispiele eine
+  Kopie des Plugins mit gekürzter `preview.yaml` und `--board guition` laufen lassen.
 - Balkenfarbe (0.13.0): Option `bar_color` für Fortschritts- und Lautstärkebalken, feste Palette (Akzent, Tones
   GOOD/BUSY/ALERT, `theme::MARK_BLUE`/`MARK_PURPLE`, `theme::INK`). Freie Farben gehen nicht: `tools/check.py` von
   tessera-plugins verbietet Farben als Zahl. Platz dafür: die Toggles `album` und `bpm` sind zur Auswahl `album`
   (`none`/`album`/`bpm`/`both`) zusammengelegt; alte Kacheln mit Bool-Werten werden weiter gelesen. `now_playing` hat
-  weiter 12 Optionen, das Maximum: Für eine neue Option muss wieder etwas zusammengelegt werden.
+  weiter 12 Optionen, das Maximum (in 1.1.0 wieder getrennt, siehe unten).
 
 - Plugin-API-Regeln (0.14.0, nach Max' Review von MaxGramser/tessera-plugins#12): nur Icons aus Tesseras Set
   (Liste in `packages/core.yaml` von homeassistant_espscreen; volume-low/-medium fehlen, volume-plus/-minus sind da),

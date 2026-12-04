@@ -2,8 +2,10 @@
 #include "esphome/core/hal.h"
 
 #include <cmath>
+#include <cstdlib>
 #include <cstdio>
 #include <cstring>
+#include <initializer_list>
 #include <string>
 
 namespace esphome {
@@ -87,46 +89,52 @@ class NowPlayingTile : public tessera::Tile {
     show_time_ = timeline == "time" || timeline == "both";
     const std::string vd = (const char *) (c.options["volume_display"] | "change");
     vol_mode_ = vd == "always" ? 2 : (vd == "off" ? 0 : 1);
-    // "cover", "buttons" and "overlay" are choices that each hold two former options (at most 12 options per tile).
-    // Tiles placed before 0.9.0 still carry the former options; they are read when the choice is missing.
-    bool want_cover;
-    if (c.options["cover"].is<bool>()) {
-      want_cover = c.options["cover"].as<bool>();
-      cover_right_ = std::string((const char *) (c.options["cover_side"] | "left")) == "right";
-    } else {
-      const std::string cover = (const char *) (c.options["cover"] | "left");
-      want_cover = cover != "off";
-      cover_right_ = cover == "right";
-    }
-    const bool old_controls = c.options["controls"] | false;
-    const bool old_volume = c.options["volume"] | false;
-    const char *old_buttons = old_controls ? (old_volume ? "both" : "playback") : (old_volume ? "volume" : "none");
-    const std::string buttons = (const char *) (c.options["buttons"] | old_buttons);
-    const bool want_controls = buttons == "playback" || buttons == "both";
-    const bool want_volume = buttons == "volume" || buttons == "both";
-    const bool old_vol_overlay = c.options["volume_overlay"] | false;
-    const bool old_pause_overlay = c.options["pause_overlay"] | false;
-    const char *old_overlay =
-        old_vol_overlay ? (old_pause_overlay ? "both" : "volume") : (old_pause_overlay ? "pause" : "none");
-    const std::string overlay = (const char *) (c.options["overlay"] | old_overlay);
-    const bool want_overlay = overlay == "volume" || overlay == "both";
-    const bool want_pause_overlay = overlay == "pause" || overlay == "both";
+    // Each part is an option of its own since 1.1.0 (24 options per tile from plugin API 0.26). Tessera sends only the
+    // options the manifest names, with its defaults filled in, so a tile never carries the joined choices of 1.0.0.
+    const bool want_cover = c.options["cover"] | true;
+    cover_right_ = std::string((const char *) (c.options["cover_side"] | "left")) == "right";
+    cover_fit_ = std::string((const char *) (c.options["cover_fit"] | "crop")) == "whole" ? tessera::Fit::CONTAIN
+                                                                                          : tessera::Fit::COVER;
+    const bool want_controls = c.options["controls"] | false;
+    const bool want_volume = c.options["volume_buttons"] | false;
+    const bool want_overlay = c.options["volume_overlay"] | false;
+    const bool want_pause_overlay = c.options["pause_overlay"] | false;
     const bool want_vbar = c.options["volume_bar"] | false;
-    // Muting comes with the volume buttons (a key between quieter and louder, and a tap on a volume display); a tap on
-    // the progress bar always seeks. Both were options before 0.11.0.
+    // Muting comes with the volume buttons (a key between quieter and louder, and a tap on a volume display).
     want_mute_ = want_volume;
+    // The step of the volume buttons in percent; empty (not in the options) leaves the step to the player.
+    vol_step_ = c.options["volume_step"] | 0;
+    // What a tap does away from the keys and bars: play or pause, and on the progress bar seek.
+    const std::string tap = (const char *) (c.options["tap"] | "both");
+    tap_play_ = tap == "both" || tap == "play";
+    tap_seek_ = tap == "both" || tap == "seek";
     // The text size: small (the look before 0.10.3), medium, large.
     const std::string ts = (const char *) (c.options["text_size"] | "medium");
     text_size_ = ts == "small" ? 0 : (ts == "large" ? 2 : 1);
-    // "album" is a choice of the extra lines under the artist since 0.13.0: the album, the tempo of the screen's BPM
-    // sensor, or both. Before, "album" and "bpm" were two toggles; tiles that still carry them are read as they are.
-    if (c.options["album"].is<const char *>()) {
-      const std::string extra = (const char *) c.options["album"];
-      show_album_ = extra == "album" || extra == "both";
-      show_bpm_ = extra == "bpm" || extra == "both";
-    } else {
-      show_album_ = c.options["album"] | false;
-      show_bpm_ = c.options["bpm"] | false;
+    text_center_ = std::string((const char *) (c.options["text_align"] | "left")) == "center";
+    const std::string tf = (const char *) (c.options["time_format"] | "elapsed");
+    time_fmt_ = tf == "remaining" ? 1 : (tf == "both" ? 2 : 0);
+    // The lines under the artist: the album, and the tempo when a tempo sensor is chosen (it comes in on_state).
+    show_album_ = c.options["album"] | false;
+    show_bpm_ = *((const char *) (c.options["bpm"] | "")) != '\0';
+    // Without playback: the words "Nothing playing", words of one's own, or an empty tile.
+    idle_blank_ = std::string((const char *) (c.options["idle"] | "text")) == "blank";
+    idle_text_ = (const char *) (c.options["idle_text"] | "");
+    // The card's colour while the player plays (a colour of the screen's card colours, as a person gives one to a tile).
+    const std::string cc = (const char *) (c.options["card_color"] | "none");
+    static const struct {
+      const char *name;
+      tessera::CardColor color;
+    } CARD_COLORS[] = {{"red", tessera::CardColor::RED},       {"orange", tessera::CardColor::ORANGE},
+                       {"yellow", tessera::CardColor::YELLOW}, {"green", tessera::CardColor::GREEN},
+                       {"mint", tessera::CardColor::MINT},     {"blue", tessera::CardColor::BLUE},
+                       {"purple", tessera::CardColor::PURPLE}, {"pink", tessera::CardColor::PINK},
+                       {"gray", tessera::CardColor::GRAY}};
+    for (const auto &cc_entry : CARD_COLORS) {
+      if (cc == cc_entry.name) {
+        card_color_ = cc_entry.color;
+        card_own_ = true;
+      }
     }
     // The colour of the progress bar and the volume bar: the look's accent or a colour of the core, both readable in
     // light and dark (a plugin may not use a colour as a number).
@@ -315,6 +323,13 @@ class NowPlayingTile : public tessera::Tile {
       ov_num_ = ui::label(c.parent, Font::DIGITS, theme::INK);
       ov_icon_ = ui::label(c.parent, Font::ICON, theme::INK_SOFT);
     }
+
+    // Title, artist and the lines under them at the left of their room, or in its middle (option).
+    if (text_center_) {
+      for (lv_obj_t *lbl : {title_lbl_, artist_lbl_, album_lbl_, bpm_lbl_})
+        if (lbl != nullptr) lv_obj_set_style_text_align(lbl, LV_TEXT_ALIGN_CENTER, 0);
+    }
+    paint_on_card_();
   }
 
   void on_state(JsonObjectConst data) override {
@@ -335,6 +350,15 @@ class NowPlayingTile : public tessera::Tile {
     }
     volume_ = v;
     muted_ = mu;
+    // The tempo: the sensor chosen in the option "bpm", which the app sends under "entities". "unknown" (BPM2SCMT has
+    // no tempo yet, or nothing plays) and anything out of 20 to 400 count as no tempo.
+    bpm_ = 0;
+    const char *bs = data["entities"]["bpm"]["state"] | "";
+    if (*bs != '\0') {
+      char *end = nullptr;
+      const float b = std::strtof(bs, &end);
+      if (end != bs && !std::isnan(b) && b >= 20.0f && b <= 400.0f) bpm_ = static_cast<int>(std::lround(b));
+    }
     // The tempo sensor follows a new track only after some seconds (BPM2SCMT measures anew, HASS.Agent reads its file
     // every 10 seconds): until then it still holds the tempo of the track before, so a new track hides it for a while.
     if (bpm_lbl_ != nullptr && has_entity_ && !title_.empty()) {
@@ -399,7 +423,7 @@ class NowPlayingTile : public tessera::Tile {
     // empty once and has a value again, or at most 12 seconds.
     std::string bpm_text;
     if (bpm_lbl_ != nullptr) {
-      const int bpm = plugin_->bpm();
+      const int bpm = bpm_;
       if (bpm_hold_) {
         bpm_hold_until_ = epoch + 12;
         bpm_cleared_ = false;
@@ -418,8 +442,20 @@ class NowPlayingTile : public tessera::Tile {
       title = roomy::plain(title_);
       artist = roomy::plain(artist_);
       album = roomy::plain(album_);
-    } else {
-      title = plugin_->text("idle");
+    } else if (!idle_blank_) {
+      // Nothing plays: the words of the option "Words without playback", else "Nothing playing".
+      title = idle_text_.empty() ? std::string(plugin_->text("idle")) : roomy::plain(idle_text_);
+    }
+
+    // The card's own colour while the player plays (option); back to the person's choice otherwise.
+    if (card_own_) {
+      const bool on = has_entity_ && playing;
+      if (on != card_on_ || !card_set_) {
+        ui::set_card_color(on ? card_color_ : tessera::CardColor::NONE);
+        card_on_ = on;
+        card_set_ = true;
+        paint_on_card_();
+      }
     }
 
     // The volume: a change starts three seconds in which the big display shows, or the small one when there is no
@@ -554,9 +590,17 @@ class NowPlayingTile : public tessera::Tile {
     }
     lv_obj_set_width(track_, track_w);
     lv_obj_set_width(fill_, fill_w);
-    if (time_lbl_ != nullptr)
-      ui::set_text(time_lbl_, timeline ? fmt_time_(static_cast<int>(pos)) + " / " + fmt_time_(static_cast<int>(duration_))
-                                       : std::string());
+    if (time_lbl_ != nullptr) {
+      // As the option "Time" says: 1:23 / 4:56, the time left -3:33, or 1:23 / -3:33.
+      std::string t;
+      if (timeline) {
+        const int p = static_cast<int>(pos), d = static_cast<int>(duration_);
+        if (time_fmt_ == 1) t = "-" + fmt_time_(d - p);
+        else if (time_fmt_ == 2) t = fmt_time_(p) + " / -" + fmt_time_(d - p);
+        else t = fmt_time_(p) + " / " + fmt_time_(d);
+      }
+      ui::set_text(time_lbl_, t);
+    }
 
     // The volume bar's fill.
     if (vbar_fill_ != nullptr) {
@@ -635,34 +679,24 @@ class NowPlayingTile : public tessera::Tile {
   void on_theme() override {
     ui::set_color(title_lbl_, paused_ ? theme::MUTED : theme::INK);
     ui::set_color(artist_lbl_, theme::INK_SOFT);
-    if (album_lbl_ != nullptr) ui::set_color(album_lbl_, theme::MUTED);
-    if (bpm_lbl_ != nullptr) ui::set_color(bpm_lbl_, theme::MUTED);
     if (time_lbl_ != nullptr) ui::set_color(time_lbl_, theme::INK_SOFT);
-    if (vol_lbl_ != nullptr) ui::set_color(vol_lbl_, theme::MUTED);
-    if (vol_icon_lbl_ != nullptr) ui::set_color(vol_icon_lbl_, theme::MUTED);
     ui::set_fill(track_, tessera::Tone::NORMAL, theme::TRACK);
     ui::set_fill(fill_, bar_tone_, bar_role_);
     if (vbar_frame_ != nullptr) {
       ui::set_fill(vbar_frame_, tessera::Tone::NORMAL, theme::LINE);
-      ui::set_fill(vbar_inner_, tessera::Tone::NORMAL, theme::CARD);
       ui::set_fill(vbar_fill_, bar_tone_, bar_role_);
     }
     for (int i = 0; i < n_; ++i) {
       ui::set_color(btn_[i], theme::INK);
       ui::set_fill(frame_[i], tessera::Tone::NORMAL, theme::LINE);
-      ui::set_fill(inner_[i], tessera::Tone::NORMAL, theme::CARD);
     }
-    if (pz_bg_ != nullptr) {
-      ui::set_fill(pz_bg_, tessera::Tone::NORMAL, theme::CARD);
-      lv_obj_set_style_bg_opa(pz_bg_, LV_OPA_70, 0);  // after the fill, which may set its own
+    if (pz_bg_ != nullptr)
       for (auto *bar : pz_bar_) ui::set_fill(bar, tessera::Tone::NORMAL, theme::INK);
-    }
     if (ov_bg_ != nullptr) {
-      ui::set_fill(ov_bg_, tessera::Tone::NORMAL, theme::CARD);
-      lv_obj_set_style_bg_opa(ov_bg_, LV_OPA_70, 0);  // after the fill, which may set its own
       ui::set_color(ov_num_, theme::INK);
       ui::set_color(ov_icon_, theme::INK_SOFT);
     }
+    paint_on_card_();
   }
 
   void on_tap() override {
@@ -694,6 +728,17 @@ class NowPlayingTile : public tessera::Tile {
       if (i >= n_) i = n_ - 1;
       if (kinds_[i] == MUTE) {
         mute_();
+      } else if ((kinds_[i] == VOL_UP || kinds_[i] == VOL_DOWN) && vol_step_ > 0 && volume_ >= 0.0f) {
+        // A step of the tile's own (option): the level from the last one sent, so that quick taps add up before Home
+        // Assistant reports the new volume.
+        float lvl = volume_ + (kinds_[i] == VOL_UP ? 1.0f : -1.0f) * static_cast<float>(vol_step_) / 100.0f;
+        if (lvl < 0.0f) lvl = 0.0f;
+        if (lvl > 1.0f) lvl = 1.0f;
+        lvl = std::round(lvl * 100.0f) / 100.0f;
+        JsonDocument fields;
+        fields["volume_level"] = lvl;
+        tessera::action("media_player.volume_set", entity_.c_str(), fields);
+        volume_ = lvl;
       } else {
         const char *service = service_for(kinds_[i]);
         if (service != nullptr) tessera::action(service, entity_.c_str());
@@ -706,8 +751,8 @@ class NowPlayingTile : public tessera::Tile {
       mute_();
       return;
     }
-    // 5. The progress bar: a tap seeks to where it hit (option).
-    if (known && show_bar_ && duration_ > 0.5f && y >= bar_y_ - ui::mm(3) &&
+    // 5. The progress bar: a tap seeks to where it hit (option "Tap").
+    if (known && tap_seek_ && show_bar_ && duration_ > 0.5f && y >= bar_y_ - ui::mm(3) &&
         y <= bar_y_ + bar_h_ + ui::mm(2)) {
       float frac = static_cast<float>(x - area_x_) / static_cast<float>(area_w_);
       if (frac < 0.0f) frac = 0.0f;
@@ -717,8 +762,8 @@ class NowPlayingTile : public tessera::Tile {
       tessera::action("media_player.media_seek", entity_.c_str(), fields);
       return;
     }
-    // 6. Anywhere else: play or pause.
-    tessera::action("media_player.media_play_pause", entity_.c_str());
+    // 6. Anywhere else: play or pause (option "Tap").
+    if (tap_play_) tessera::action("media_player.media_play_pause", entity_.c_str());
   }
 
  private:
@@ -726,6 +771,23 @@ class NowPlayingTile : public tessera::Tile {
   static void place_(lv_obj_t *label, int x, int y, int w) {
     lv_obj_set_pos(label, x, y);
     lv_obj_set_width(label, w);
+  }
+
+  // The parts that lie on the card in its colour (the insides of the keys and of the volume bar, the half see-through
+  // displays) take the card's colour as it is drawn now: the tile's own while it plays (option), else the person's.
+  // The second lines get SLATE on a coloured card, where MUTED may be too soft.
+  void paint_on_card_() {
+    const lv_color_t card = ui::card_color();
+    if (vbar_inner_ != nullptr) lv_obj_set_style_bg_color(vbar_inner_, card, 0);
+    for (int i = 0; i < n_; ++i) lv_obj_set_style_bg_color(inner_[i], card, 0);
+    for (lv_obj_t *veil : {pz_bg_, ov_bg_}) {
+      if (veil == nullptr) continue;
+      lv_obj_set_style_bg_color(veil, card, 0);
+      lv_obj_set_style_bg_opa(veil, LV_OPA_70, 0);
+    }
+    const theme::Role second = card_on_ ? theme::SLATE : theme::MUTED;
+    for (lv_obj_t *lbl : {album_lbl_, bpm_lbl_, vol_lbl_, vol_icon_lbl_})
+      if (lbl != nullptr) ui::set_color(lbl, second);
   }
 
   void mute_() {
@@ -751,7 +813,7 @@ class NowPlayingTile : public tessera::Tile {
       lv_obj_clear_flag(cover_, LV_OBJ_FLAG_HIDDEN);
     else
       lv_obj_add_flag(cover_, LV_OBJ_FLAG_HIDDEN);
-    ui::set_picture(cover_, url, tessera::Fit::COVER);
+    ui::set_picture(cover_, url, cover_fit_);
   }
 
   const Scmt *plugin_;
@@ -798,7 +860,17 @@ class NowPlayingTile : public tessera::Tile {
   tessera::Text bpm_track_;                      // the track the tempo belongs to
   bool bpm_seen_{false}, bpm_hold_{false}, bpm_cleared_{false};
   uint32_t bpm_hold_until_{0};
+  int bpm_{0};                                   // the tempo of the chosen sensor in whole BPM, 0 for none
   bool want_mute_{false};
+  int vol_step_{0};                              // the volume buttons' step in percent, 0: the player's own
+  bool tap_play_{true}, tap_seek_{true};         // what a tap does away from the keys (option "Tap")
+  bool text_center_{false};
+  int time_fmt_{0};                              // 0 elapsed / total, 1 time left, 2 elapsed / time left
+  tessera::Fit cover_fit_{tessera::Fit::COVER};
+  bool idle_blank_{false};
+  tessera::Text idle_text_;
+  tessera::CardColor card_color_{tessera::CardColor::NONE};
+  bool card_own_{false}, card_on_{false}, card_set_{false};  // a colour of its own while playing; whether shown now
   int text_size_{1};  // 0 small, 1 medium, 2 large
   int vol_mode_{1};  // 0 never, 1 for three seconds after a change, 2 always
   float volume_{-1.0f}, last_volume_{-1.0f};
@@ -868,15 +940,6 @@ class MediaButtonTile : public tessera::Tile {
   bool has_entity_{false};
   tessera::Text entity_, action_;
 };
-
-int Scmt::bpm() const {
-#ifdef USE_SENSOR
-  // "unknown" (BPM2SCMT has no tempo yet, or nothing plays) comes as NaN.
-  if (bpm_ != nullptr && bpm_->has_state() && !std::isnan(bpm_->state) && bpm_->state >= 20.0f && bpm_->state <= 400.0f)
-    return static_cast<int>(std::lround(bpm_->state));
-#endif
-  return 0;
-}
 
 void Scmt::setup() {
   add_tile("now_playing", [this]() { return new NowPlayingTile(this); });
